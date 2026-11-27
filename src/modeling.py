@@ -70,3 +70,33 @@ def baseline_predict(train: pd.DataFrame, test: pd.DataFrame) -> np.ndarray:
     pred = pd.Series(m1.reindex(keys).values, index=test.index)
     pred = pred.fillna(test["room_type"].map(m2).astype(float)).fillna(train["price_eur"].median())
     return pred.values
+
+
+# --- Pricing tool (notebook 05 + dashboard) -----------------------------------
+# Only features a host can type into the dashboard. Location enters through the neighbourhood.
+APP_NUMERIC = ["accommodates", "bedrooms", "bathrooms", "beds", "review_score", "log_reviews",
+               "minimum_nights", "superhost", "n_amenities"] + AMENITY_FEATURES
+APP_CATEGORICAL = ["neighbourhood", "room_type"]
+APP_FEATURES = APP_NUMERIC + APP_CATEGORICAL
+QUANTILES = {"low": 0.15, "high": 0.85}  # fair range = 15th-85th percentile of similar listings
+
+
+def to_app_frame(rows: pd.DataFrame, categories: dict[str, list[str]]) -> pd.DataFrame:
+    """Order columns and set categorical levels exactly as in training (needed at predict time)."""
+    X = rows[APP_FEATURES].copy()
+    for c, levels in categories.items():
+        X[c] = pd.Categorical(X[c].astype(str), categories=levels)
+    for c in APP_NUMERIC:
+        X[c] = pd.to_numeric(X[c], errors="coerce").astype("float64")
+    return X
+
+
+def predict_range(bundle: dict, rows: pd.DataFrame) -> pd.DataFrame:
+    """Fair nightly price (median) and range (P15-P85) in EUR for one or more listings."""
+    X = to_app_frame(rows, bundle["categories"])
+    out = pd.DataFrame(index=rows.index)
+    for name, model in bundle["models"].items():
+        out[name] = np.exp(model.predict(X))
+    out["low"] = np.minimum(out["low"], out["fair"])
+    out["high"] = np.maximum(out["high"], out["fair"])
+    return out.round(0)
