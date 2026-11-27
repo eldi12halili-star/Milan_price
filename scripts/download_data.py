@@ -6,7 +6,7 @@ Inside Airbnb publishes a new Milan snapshot about once a month. This project us
 * OLYMPICS_SNAPSHOTS - snapshots around the Milano Cortina 2026 Winter Olympics
                        (Games: 6-22 February 2026). Calendars from snapshots taken
                        BEFORE the Games still contain the Olympic dates as future days.
-* TREND_SNAPSHOTS    - every monthly snapshot from June 2025 to the latest one. Only
+* TREND_SNAPSHOTS    - every monthly snapshot from November 2024 to the latest one. Only
                        listings.csv.gz is downloaded; it is used to count listings and
                        follow hosts over time.
 
@@ -14,7 +14,7 @@ Files are streamed to disk (never fully loaded into memory), and files that alre
 exist are skipped, so the script can be re-run after an interruption.
 
 Usage:
-    python scripts/download_data.py              # everything the notebooks need (~1 GB)
+    python scripts/download_data.py              # everything the notebooks need (~600 MB)
     python scripts/download_data.py --main-only  # only the latest snapshot
 """
 from __future__ import annotations
@@ -33,6 +33,7 @@ MAIN_SNAPSHOT = "2026-09-19"
 # Before the Games: autumn baseline, Christmas, and the last snapshot before opening day.
 # After the Games: right after, one month after, and the start of summer.
 OLYMPICS_SNAPSHOTS = {
+    "2025-01-24": "baseline",  # one year earlier: calendar covers February 2025 (no Games)
     "2025-09-22": "pre",
     "2025-12-26": "pre",
     "2026-01-22": "pre",
@@ -43,6 +44,8 @@ OLYMPICS_SNAPSHOTS = {
 
 # All monthly Milan snapshots found on the data server (checked 2026-11-27).
 TREND_SNAPSHOTS = [
+    "2024-11-20", "2024-12-20", "2025-01-24", "2025-02-17", "2025-03-13",
+    "2025-04-17", "2025-05-16",
     "2025-06-19", "2025-07-22", "2025-08-21", "2025-09-22", "2025-10-25",
     "2025-11-23", "2025-12-26", "2026-01-22", "2026-02-25", "2026-03-27",
     "2026-04-24", "2026-05-26", "2026-06-25", "2026-07-20", "2026-08-27",
@@ -91,6 +94,10 @@ def main() -> int:
     for snap in OLYMPICS_SNAPSHOTS:
         download(snap, "data/listings.csv.gz")
         download(snap, "data/calendar.csv.gz")
+
+    # Reviews from the first snapshot after the Games still include listings that
+    # left the platform later, so Olympic-period reviews are less affected by survivorship.
+    download("2026-03-27", "data/reviews.csv.gz")
 
     print("Monthly trend snapshots (listings only)")
     for snap in TREND_SNAPSHOTS:
