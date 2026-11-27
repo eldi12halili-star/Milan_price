@@ -14,7 +14,7 @@ Files are streamed to disk (never fully loaded into memory), and files that alre
 exist are skipped, so the script can be re-run after an interruption.
 
 Usage:
-    python scripts/download_data.py              # everything the notebooks need (~600 MB)
+    python scripts/download_data.py              # everything the notebooks need (~700 MB)
     python scripts/download_data.py --main-only  # only the latest snapshot
 """
 from __future__ import annotations
@@ -34,6 +34,9 @@ MAIN_SNAPSHOT = "2026-09-19"
 # After the Games: right after, one month after, and the start of summer.
 OLYMPICS_SNAPSHOTS = {
     "2025-01-24": "baseline",  # one year earlier: calendar covers February 2025 (no Games)
+    # One of the last calendars with a filled price column; it reaches past the Games. Used only
+    # to document that the calendar price is the listing's flat base price, not a per-date price.
+    "2025-03-13": "evidence",
     "2025-09-22": "pre",
     "2025-12-26": "pre",
     "2026-01-22": "pre",
