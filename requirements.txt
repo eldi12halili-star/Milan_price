@@ -10,4 +10,5 @@ streamlit-folium>=0.20
 requests>=2.31
 jupyter>=1.0
 nbconvert>=7.0
-kaleido>=0.2.1
+matplotlib>=3.8
+joblib>=1.3
