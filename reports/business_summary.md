@@ -10,7 +10,7 @@ Listings in **Duomo** ask **€283** a night, 73% more than in **Centrale** (€
 **Action:** do not copy centre prices. Price against listings at *your* distance and aim for more nights. The dashboard's *Price Estimator* gives a fair range for your area.
 
 ### 2. One more guest is the cheapest upgrade
-Each extra guest adds **+5% (≈ €8 a night)**, each bedroom **+13%** and each extra bathroom **+22%**, all else equal. At the median 66 booked nights a year, **+1 guest is worth about €530 a year**.
+Each extra guest adds **+5% (≈ €8 a night)**, each bedroom **+13%** and each extra bathroom **+22%**, all else equal. At the median 66 booked nights a year, **+1 guest is worth about €530 a year** (city-wide average from the price regression; the dashboard's estimator shows the gain for your specific flat, which is smaller when beds stay the same).
 **Action:** if the space allows it, add a quality sofa bed and list one more guest.
 
 ### 3. Small amenities move the price: dishwasher first

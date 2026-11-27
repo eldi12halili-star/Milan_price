@@ -351,7 +351,9 @@ def page_estimator():
         fig = go.Figure(go.Bar(x=g.eur, y=g.upgrade, orientation="h",
                                marker_color=[BLUE if v >= 0 else GRAY for v in g.eur],
                                text=[f"{v:+.0f} €" for v in g.eur], textposition="outside", cliponaxis=False))
-        fig.update_layout(**LAYOUT, height=360, xaxis_title="Change in fair price (EUR per night)")
+        lo, hi = min(0, g.eur.min()), max(1, g.eur.max())
+        fig.update_layout(**LAYOUT, height=360, xaxis_title="Change in fair price (EUR per night)",
+                          xaxis_range=[lo - 0.35 * (hi - lo) if lo < 0 else 0, hi * 1.25])
         st.plotly_chart(fig, width="stretch")
         st.caption("Associations in asking prices, not guaranteed effects.")
     with r:
