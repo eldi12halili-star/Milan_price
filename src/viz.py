@@ -36,7 +36,7 @@ def style():
 def credit(fig, extra: str = ""):
     """Data credit in the bottom-left corner of every saved figure."""
     h = fig.get_size_inches()[1]
-    fig.text(0.01, -0.55 / h, CREDIT + (f" · {extra}" if extra else ""), fontsize=8, color=TEXT_2, ha="left")
+    fig.text(0.01, -0.4 / h, CREDIT + (f" · {extra}" if extra else ""), fontsize=8, color=TEXT_2, ha="left")
 
 
 def save(fig, name: str):

@@ -14,7 +14,7 @@ import pandas as pd
 from . import config as C
 
 LISTING_COLS = [
-    "id", "host_id", "host_since", "host_is_superhost", "host_listings_count",
+    "id", "host_id", "host_since", "hosts_time_as_host_years", "hosts_time_as_host_months", "host_is_superhost", "host_listings_count",
     "calculated_host_listings_count", "host_identity_verified", "host_response_rate",
     "neighbourhood_cleansed", "latitude", "longitude", "property_type", "room_type",
     "accommodates", "bathrooms", "bathrooms_text", "bedrooms", "beds", "amenities",
@@ -136,8 +136,12 @@ def clean_listings(df: pd.DataFrame, snapshot: str = C.MAIN_SNAPSHOT) -> pd.Data
     out["superhost"] = (df["host_is_superhost"] == "t").astype("int8")
     out["identity_verified"] = (df["host_identity_verified"] == "t").astype("int8")
     out["instant_bookable"] = df["instant_bookable"].map({"t": 1, "f": 0})  # empty in 2026 files
-    snap = pd.Timestamp(snapshot)
-    out["host_years"] = ((snap - pd.to_datetime(df["host_since"])).dt.days / 365.25).round(2)
+    if "hosts_time_as_host_years" in df:  # 2026 files: host_since was replaced by this column
+        out["host_years"] = (pd.to_numeric(df["hosts_time_as_host_years"], errors="coerce")
+                             + pd.to_numeric(df["hosts_time_as_host_months"], errors="coerce").fillna(0) / 12).round(2)
+    else:
+        snap = pd.Timestamp(snapshot)
+        out["host_years"] = ((snap - pd.to_datetime(df["host_since"])).dt.days / 365.25).round(2)
     out["first_review"] = pd.to_datetime(df["first_review"])
     out["last_review"] = pd.to_datetime(df["last_review"])
     out["host_listings"] = df["calculated_host_listings_count"]
